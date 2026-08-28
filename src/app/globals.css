@@ -1,26 +1,200 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ==========================================================================
+   WILD ALTITUDE — design tokens
+   Two typefaces. One natural palette that shifts temperature by chapter.
+   Nothing here is pure black; the darkest value still carries a little blue.
+   ========================================================================== */
+
+@theme {
+  --font-display: var(--font-bodoni), "Times New Roman", Times, serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Neutrals — cold ink through warm paper */
+  --color-ink: #0e1315;
+  --color-ink-soft: #1b2226;
+  --color-slate: #3f4a4f;
+  --color-stone: #6d7a80;
+  --color-fog: #b9c2c4;
+  --color-bone: #e2ded5;
+  --color-paper: #f4f1ea;
+
+  /* Altitude — glacier blues and ice */
+  --color-glacier: #a9c6d6;
+  --color-glacier-deep: #5b829b;
+  --color-ice: #e7f0f4;
+  --color-abyss: #16323f;
+
+  /* Water */
+  --color-teal: #3d6a6b;
+  --color-teal-deep: #1e3b3c;
+
+  /* Timber */
+  --color-pine: #16241d;
+  --color-forest: #2b3d31;
+  --color-moss: #6f7d5c;
+
+  /* Ground and first light */
+  --color-sandstone: #c3ad91;
+  --color-clay: #9a7a5c;
+  --color-amber: #d2914c;
+  --color-amber-soft: #efc79b;
+  --color-blush: #e3b29c;
+
+  --breakpoint-3xl: 120rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+    /* Chapter tint — animated by the scroll system, read by the grain layer. */
+    --chapter-tint: 210;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Lenis drives the scroll; never let the browser fight it. */
+    scroll-behavior: auto;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    /* clip, not hidden — hidden breaks ScrollTrigger pinning on some engines. */
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-amber);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-amber);
+    outline-offset: 4px;
+  }
+
+  /* Anything GSAP is about to reveal starts hidden only when JS is present,
+     so the page remains fully readable if scripts never arrive. */
+  html.js-ready [data-anim-hidden] {
+    opacity: 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ==========================================================================
+   Typographic materials
+   ========================================================================== */
+
+@utility type-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 0.82;
+}
+
+@utility meta {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+@utility meta-xs {
+  font-family: var(--font-sans);
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* Vertical running text used down the edges of a few chapters. */
+@utility vertical-rl {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* Outline type — used sparingly, once per chapter at most. */
+@utility hollow {
+  color: transparent;
+  -webkit-text-stroke: 1px currentColor;
+  paint-order: stroke fill;
+}
+
+/* ==========================================================================
+   Masking and reveal primitives
+   ========================================================================== */
+
+/* A line of type sits inside this so it can be wiped up from behind an edge. */
+@utility line-mask {
+  overflow: hidden;
+  display: block;
+}
+
+@utility fade-b {
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+
+@utility fade-t {
+  mask-image: linear-gradient(to top, #000 55%, transparent 100%);
+}
+
+@utility fade-edges-x {
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* ==========================================================================
+   Atmosphere
+   ========================================================================== */
+
+/* Film grain. Static, cheap, and deliberately almost invisible. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+  will-change: transform;
+  animation: grain-drift 6s steps(6) infinite;
+}
+
+@keyframes grain-drift {
+  0% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-2%, 1%, 0); }
+  40% { transform: translate3d(1%, -2%, 0); }
+  60% { transform: translate3d(-1%, 2%, 0); }
+  80% { transform: translate3d(2%, 1%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* A faint vignette keeps the eye in the frame during full-bleed chapters. */
+@utility vignette {
+  box-shadow: inset 0 0 18vw 4vw rgb(14 19 21 / 0.42);
+}
+
+/* ==========================================================================
+   Reduced motion — content survives, spectacle steps back
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .grain::after {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
